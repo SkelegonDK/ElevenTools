@@ -63,3 +63,6 @@ Untitled
 .coverage
 /.serena
 /.claude
+
+# playwright mcp
+/.playwright-mcp/

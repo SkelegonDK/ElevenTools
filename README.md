@@ -10,7 +10,7 @@
 [![Tailwind](https://img.shields.io/badge/Tailwind-3.4-38BDF8?logo=tailwindcss)](https://tailwindcss.com)
 [![SQLite](https://img.shields.io/badge/SQLite-better--sqlite3-003B57?logo=sqlite)](https://www.sqlite.org)
 [![ElevenLabs](https://img.shields.io/badge/ElevenLabs-v3-FFFFFF?labelColor=000000)](https://elevenlabs.io)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![License: Custom](https://img.shields.io/badge/License-Custom-yellow.svg)](./LICENSE)
 
 ![ElevenTools — bulk generator with CSV template](./bulk-with-template.png)
 
@@ -213,6 +213,6 @@ Issues and PRs welcome. The codebase is small and the conventions live next to t
 
 ## License
 
-[MIT](./LICENSE) © 2025 Manuel Thomsen
+Source-available under a [custom licence](./LICENSE) © 2025 Manuel Thomsen. Organisations with more than 50 employees or over $10M in annual revenue need a commercial licence, and training AI models on the code needs written permission.
 
-ElevenTools is an independent open-source project and is not affiliated with, endorsed by, or sponsored by ElevenLabs or OpenRouter.
+ElevenTools is an independent project and is not affiliated with, endorsed by, or sponsored by ElevenLabs or OpenRouter.
