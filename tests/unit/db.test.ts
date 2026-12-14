@@ -115,7 +115,7 @@ describe('deleteGeneration', () => {
 describe('settings', () => {
   it('seeds a single row with the built-in defaults', () => {
     expect(store.getSettings()).toEqual({
-      default_translation_model: 'minimax/minimax-m2:free',
+      default_translation_model: 'openai/gpt-6-luna',
       default_enhancement_model: 'minimax/minimax-m2:free',
     })
   })

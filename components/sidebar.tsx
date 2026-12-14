@@ -4,6 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import {
+  AudioLines,
   LayoutDashboard,
   FileText,
   Languages,
@@ -19,6 +20,7 @@ const navigation = [
   { code: "03", name: "History", href: "/dashboard/history", icon: History },
   { code: "04", name: "Settings", href: "/dashboard/settings", icon: Settings },
   { code: "05", name: "Dialogue", href: "/dashboard/dialogue", icon: Users },
+  { code: "06", name: "Transcribe", href: "/dashboard/transcribe", icon: AudioLines },
 ]
 
 export function Sidebar() {

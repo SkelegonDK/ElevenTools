@@ -1,6 +1,45 @@
 {
   "extends": "next/core-web-vitals",
   "rules": {
-    "react/jsx-no-comment-textnodes": "off"
-  }
+    "react/jsx-no-comment-textnodes": "off",
+    "complexity": [
+      "error",
+      10
+    ],
+    "max-depth": [
+      "error",
+      3
+    ],
+    "max-lines-per-function": [
+      "warn",
+      {
+        "max": 60,
+        "skipBlankLines": true,
+        "skipComments": true
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "app/(dashboard)/dashboard/bulk/page.tsx",
+        "app/(dashboard)/dashboard/dialogue/page.tsx",
+        "app/(dashboard)/dashboard/transcribe/page.tsx",
+        "app/(dashboard)/dashboard/translate/page.tsx",
+        "components/ASCIIText.jsx",
+        "components/transcripts/results-view.tsx",
+        "lib/elevenlabs/api.ts",
+        "lib/generation/batch.ts",
+        "lib/generation/request.ts",
+        "lib/openrouter/chat.ts",
+        "lib/transcripts/agents.ts",
+        "lib/transcripts/request.ts",
+        "lib/transcripts/segments.ts"
+      ],
+      "rules": {
+        "complexity": "warn",
+        "max-depth": "warn"
+      }
+    }
+  ]
 }

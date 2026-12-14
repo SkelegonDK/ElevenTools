@@ -1,8 +1,8 @@
 import Database from 'better-sqlite3'
 import { mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { DEFAULT_TRANSLATION_MODEL } from '@/lib/openrouter/defaults'
 
-const DEFAULT_TRANSLATION_MODEL = 'openai/gpt-6-luna'
 const DEFAULT_ENHANCEMENT_MODEL = 'minimax/minimax-m2:free'
 
 export interface Generation {

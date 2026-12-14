@@ -1,3 +1,5 @@
+import { DEFAULT_TRANSLATION_MODEL } from '@/lib/openrouter/defaults'
+
 export interface OpenRouterModel {
   id: string
   name: string
@@ -111,7 +113,7 @@ export async function translate({
   apiKey,
   text,
   targetLanguage,
-  model = 'openai/gpt-6-luna',
+  model = DEFAULT_TRANSLATION_MODEL,
 }: TranslateParams): Promise<string> {
   const prompt = `Translate the following text to ${targetLanguage}:\n\n${text}`
 

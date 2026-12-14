@@ -49,6 +49,13 @@ ElevenTools is an opinionated **operator's console** for those jobs. It runs ent
 - Translate scripts before voicing them; preserves variable placeholders
 - Default model persisted per operator
 
+### Transcription & multi-language translation
+- Transcribe audio or video files, or URLs, with ElevenLabs Scribe v2 (speaker detection, optional filler-word removal)
+- Translate into a range of languages at once, picked one by one or with one-click regional presets
+- Each language gets its own translator and independent reviewer, briefed on that language's conventions; up to 8 languages run in parallel
+- Reviewers check every segment against the original. Corrections are re-checked, and anything unresolved is flagged rather than passed
+- Deliver as plain text, or turn on the timeline for timestamps and SRT / VTT subtitles at no extra cost
+
 ### History & archive
 - Every generation hits local SQLite (`generations` table) and the filesystem (`data/audio/`)
 - Browse by batch ID, audition inline, download, purge
@@ -117,7 +124,7 @@ pnpm install
 # configure
 cat > .env.local <<'EOF'
 ELEVENLABS_API_KEY=sk_...
-OPENROUTER_API_KEY=sk-or-...     # optional, only for /dashboard/translate
+OPENROUTER_API_KEY=sk-or-...     # optional, only for /dashboard/translate and transcript translation
 # ELEVENTOOLS_DB_PATH=./data/eleventools.db
 # ELEVENTOOLS_AUDIO_PATH=./data/audio
 EOF
@@ -144,12 +151,13 @@ The SQLite database and `data/audio/` directory are created on first write. Both
 
 ```
 app/
-  (dashboard)/dashboard/      bulk · dialogue · translate · history · settings
-  api/                        elevenlabs · openrouter · bulk · audio · history · settings
+  (dashboard)/dashboard/      bulk · dialogue · translate · transcribe · history · settings
+  api/                        elevenlabs · openrouter · transcripts · bulk · audio · history · settings
   layout.tsx · page.tsx · globals.css
 
 components/
   bulk-generator/             csv-upload · audio-tag-picker
+  transcripts/                language-picker · results-view
   ui/                         shadcn primitives
   sidebar.tsx · model-selector.tsx · ASCIIText.jsx
 
@@ -158,6 +166,8 @@ lib/
   storage.ts                  filesystem audio paths
   elevenlabs/{api,types}.ts   SDK wrapper, SDK-free type aliases
   openrouter/api.ts           translation + model search
+  openrouter/chat.ts          agent completions: JSON replies, retries
+  transcripts/                segments · translation agents · language briefs · TXT/SRT/VTT
   utils/                      csv · model-capabilities · text-processing
 
 tests/
@@ -179,6 +189,8 @@ guides/                       ElevenLabs TTS / v3 reference notes
 | `/api/elevenlabs/dialogue` | `POST` | v3 multi-speaker dialogue |
 | `/api/openrouter/models` | `GET` | LLM catalog (`?freeOnly=true`, `?search=…`) |
 | `/api/openrouter/translate` | `POST` | LLM-backed translation |
+| `/api/elevenlabs/transcribe` | `POST` | Scribe v2 transcription to timed segments (multipart: file or URL) |
+| `/api/transcripts/translate` | `POST` | Parallel translation agents, streamed as NDJSON |
 | `/api/bulk/generate` | `POST` | Batch TTS with prosody continuity |
 | `/api/history` | `GET` / `DELETE` | Browse / purge generations |
 | `/api/settings/defaults` | `GET` / `POST` | Operator preferences |

@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { FileText, Languages, History, Settings, ArrowUpRight } from "lucide-react"
+import { AudioLines, FileText, Languages, History, Settings, ArrowUpRight } from "lucide-react"
 
 const modules = [
   {
@@ -30,6 +30,13 @@ const modules = [
     href: "/dashboard/settings",
     icon: Settings,
     summary: "Default model wiring & operator preferences.",
+  },
+  {
+    code: "06",
+    name: "Transcription",
+    href: "/dashboard/transcribe",
+    icon: AudioLines,
+    summary: "Transcribe audio, then translate it into many languages with reviewing agents.",
   },
 ]
 

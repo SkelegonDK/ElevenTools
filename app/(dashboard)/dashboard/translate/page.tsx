@@ -14,11 +14,12 @@ import {
   searchModelsFuzzy,
 } from "@/lib/openrouter/api"
 import { Panel } from "@/components/ui/panel"
+import { DEFAULT_TRANSLATION_MODEL } from "@/lib/openrouter/defaults"
 
 export default function TranslationPage() {
   const [models, setModels] = useState<OpenRouterModel[]>([])
   const [filteredModels, setFilteredModels] = useState<OpenRouterModel[]>([])
-  const [selectedModel, setSelectedModel] = useState<string>("openai/gpt-6-luna")
+  const [selectedModel, setSelectedModel] = useState<string>(DEFAULT_TRANSLATION_MODEL)
   const hasPickedModel = useRef(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [showFreeOnly, setShowFreeOnly] = useState(false)

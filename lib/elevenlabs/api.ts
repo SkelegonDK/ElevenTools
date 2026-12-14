@@ -1,6 +1,7 @@
 import 'server-only'
 import { ElevenLabsClient } from '@elevenlabs/elevenlabs-js'
 import { revalidateTag, unstable_cache } from 'next/cache'
+import type { TranscriptToken } from '@/lib/transcripts/segments'
 import { getModelCapabilities, isV4Model, V4_TEXT_LIMIT } from '@/lib/utils/model-capabilities'
 import {
   DEFAULT_OUTPUT_FORMAT,
@@ -61,8 +62,76 @@ export interface GenerateDialogueParams {
   languageCode?: string
 }
 
+export const TRANSCRIPTION_MODEL = 'scribe_v2'
+/** The SDK's 240s default would cut off long files, which Scribe accepts up to 10 hours. */
+const TRANSCRIPTION_TIMEOUT_SECS = 3600
+
+export interface TranscribeParams {
+  apiKey: string
+  file?: File
+  sourceUrl?: string
+  languageCode?: string
+  diarize: boolean
+  noVerbatim: boolean
+  signal?: AbortSignal
+}
+
+export interface TranscriptionResult {
+  languageCode: string
+  languageProbability: number
+  durationSecs: number | null
+  text: string
+  tokens: TranscriptToken[]
+}
+
 function client(apiKey: string): ElevenLabsClient {
   return new ElevenLabsClient({ apiKey })
+}
+
+export async function transcribe(params: TranscribeParams): Promise<TranscriptionResult> {
+  const { apiKey, file, sourceUrl, languageCode, diarize, noVerbatim, signal } = params
+
+  const response = await client(apiKey)
+    .speechToText.convert(
+      {
+        modelId: TRANSCRIPTION_MODEL,
+        timestampsGranularity: 'word',
+        diarize,
+        // On by default upstream. "(laughter)" is not speech and would be translated as if it were.
+        tagAudioEvents: false,
+        ...(file ? { file } : {}),
+        ...(sourceUrl ? { sourceUrl } : {}),
+        ...(languageCode ? { languageCode } : {}),
+        ...(noVerbatim ? { noVerbatim } : {}),
+      },
+      // No retries: a timed-out request may still be running, and billed, upstream.
+      { timeoutInSeconds: TRANSCRIPTION_TIMEOUT_SECS, maxRetries: 0, abortSignal: signal }
+    )
+    .catch((error: unknown) => {
+      // The SDK's message is a status line plus a JSON dump. Keep what a person can act on.
+      const detail = (error as { body?: { detail?: unknown } } | null)?.body?.detail
+      const message =
+        typeof detail === 'string' ? detail : (detail as { message?: unknown } | undefined)?.message
+      throw typeof message === 'string' ? new Error(`ElevenLabs: ${message}`) : error
+    })
+
+  if (!('words' in response)) {
+    throw new Error('ElevenLabs did not return a transcript for this request')
+  }
+
+  return {
+    languageCode: response.languageCode,
+    languageProbability: response.languageProbability,
+    durationSecs: response.audioDurationSecs ?? null,
+    text: response.text,
+    tokens: response.words.map((word) => ({
+      text: word.text,
+      type: word.type,
+      start: word.start,
+      end: word.end,
+      speakerId: word.speakerId,
+    })),
+  }
 }
 
 async function streamToArrayBuffer(stream: ReadableStream<Uint8Array>): Promise<ArrayBuffer> {
